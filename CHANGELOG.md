@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Servers the extension starts take a `.GGUF` path in capitals in `SPARK_MODEL` or `LFM3_MODEL` as a local file, as
+  the launchers do; they passed it to `-hf` as a Hugging Face ID, and a relative one was not resolved against the
+  project.
+
 ## [0.3.3]
 
 ### Fixed

@@ -50,6 +50,11 @@ test("SPARK_MODEL and LFM3_MODEL select a local file or another Hugging Face ID"
   assert.deepEqual(serverArgs("lfm3", { LFM3_MODEL: "org/other-GGUF:Q8_0" }).slice(0, 2), ["-hf", "org/other-GGUF:Q8_0"]);
 });
 
+test("a .gguf path counts as a local file in any case, as in the launchers", () => {
+  assert.deepEqual(serverArgs("spark", { SPARK_MODEL: "/models/Spark.GGUF" }).slice(0, 2), ["-m", "/models/Spark.GGUF"]);
+  assert.deepEqual(serverArgs("lfm3", { LFM3_MODEL: "/models/lfm3.Gguf" }).slice(0, 2), ["-m", "/models/lfm3.Gguf"]);
+});
+
 test("logs go to a private directory and are never written through a symlink", (t) => {
   const base = mkdtempSync(join(tmpdir(), "cadre-logs-"));
   const dir = join(base, "cache", "pi-cadre");
