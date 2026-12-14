@@ -82,12 +82,15 @@ export function modelConfigs(contexts: Contexts) {
   });
 }
 
+/** Whether a model value names a local file: a path ending in .gguf in any case, as the launchers decide. */
+const isLocalModel = (model: string) => /\.gguf$/i.test(model);
+
 /** llama-server arguments. SPARK_MODEL or LFM3_MODEL in `env` replaces the model with a .gguf path or Hugging Face ID. */
 export function serverArgs(key: ServerKey, env: Record<string, string | undefined>): string[] {
   const server = SERVERS[key];
   const model = env[server.modelEnv] || server.id;
   return [
-    ...(model.endsWith(".gguf") ? ["-m", model] : ["-hf", model]),
+    ...(isLocalModel(model) ? ["-m", model] : ["-hf", model]),
     "--host", HOST,
     "--port", String(server.port),
     "--ctx-size", String(server.ctxSize),
@@ -119,7 +122,7 @@ export function startServer(key: ServerKey, env: Record<string, string | undefin
   // before PATH, so a llama-server.exe committed to a project would otherwise run. A relative model path is resolved
   // against that project first.
   const model = env[SERVERS[key].modelEnv];
-  const resolved = model?.endsWith(".gguf") && !isAbsolute(model) ? { ...env, [SERVERS[key].modelEnv]: resolve(model) } : env;
+  const resolved = model && isLocalModel(model) && !isAbsolute(model) ? { ...env, [SERVERS[key].modelEnv]: resolve(model) } : env;
   const child = spawn("llama-server", serverArgs(key, resolved), { cwd: tmpdir(), detached: true, stdio: ["ignore", log.fd, log.fd] });
   return new Promise((resolve, reject) => {
     child.once("error", reject);
